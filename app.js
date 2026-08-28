@@ -1346,12 +1346,15 @@ function canResizeWindow() {
   if (petContainer.classList.contains('expanded')) return false;
   return true;
 }
+let pendingPetSize = null; // 最近一次窗口尺寸调整的 Promise（拖拽开始时 await，避免基准竞态）
 // 让主进程把窗口贴合到图案框尺寸（保持底部居中，宠物不“瞬移”）
 function requestPetSize() {
-  if (!isElectron || !canResizeWindow()) return;
+  if (!isElectron || !canResizeWindow()) { pendingPetSize = null; return; }
   // 窗口高度 = 图案框高 + 气泡间距 + 底边留白：宠物(flex-end)落窗口底边，
   // 换心情窗口变高时由 main.js 保持底边固定 → 宠物不“往下掉”。
-  ipcRenderer.send('pet-size', { w: petBoxW + BUBBLE_SIDE_PAD * 2, h: petBoxH + currentBubbleGap() + PET_BOTTOM_PAD });
+  pendingPetSize = ipcRenderer.invoke('pet-size', { w: petBoxW + BUBBLE_SIDE_PAD * 2, h: petBoxH + currentBubbleGap() + PET_BOTTOM_PAD })
+    .catch(() => null);
+  return pendingPetSize;
 }
 // 兼容旧调用：图案框固定，无需按素材内禀尺寸重算（保留参数以免改动调用处）
 function measureIdleBox() {
@@ -1560,6 +1563,8 @@ function dragAssetSrc() {
 
 // 恢复当前形象（闲置或当前心情），供调戏/拖拽等临时动作结束后复用
 function restoreVisual() {
+  // 清除角色包拖拽缩放（纯视觉 transform），恢复原始展示尺寸
+  knightImg.style.transform = '';
   if (currentMood) {
     const m = MOODS[currentMood];
     const ov = m.packOverride;
@@ -1628,6 +1633,11 @@ function setDragVisual() {
   refreshPetScale(); // 拖拽挣扎动图维持与待机一致的 1x（不再放大）
   clearSprite(); // 暂停 idle Sprite 序列帧
   knightImg.src = dragAssetSrc();
+  // POOH/角色包：拖拽期间展示尺寸缩至当前 0.6（纯视觉 transform，脚底不动，不动窗口/数据/逻辑）
+  if (currentPack) {
+    knightImg.style.transformOrigin = 'bottom center';
+    knightImg.style.transform = 'scale(0.6)';
+  }
   speechBubble.textContent = STRUGGLE_PHRASES[Math.floor(Math.random() * STRUGGLE_PHRASES.length)];
   speechBubble.classList.add('show');
   clearTimeout(tipTimeout);
@@ -1648,32 +1658,54 @@ function isControlTarget(target) {
          target.closest('.title-bar');
 }
 
+let winStart = { x: 0, y: 0 };   // 拖拽基准：进入拖拽态时窗口左上角屏幕坐标
+let dragReady = false;           // 拖拽基准采样完成（避免 await 期间用默认值发移动）
+
 knightStage.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;            // 仅响应左键
   if (isControlTarget(e.target)) return; // 控件区域不触发拖拽/互动
   pressing = true;
   didDrag = false;
+  dragReady = false;
   pressStart.x = e.screenX;
   pressStart.y = e.screenY;
   pressLast.x = e.screenX;
   pressLast.y = e.screenY;
 });
 
+// 进入拖拽态后采样基准（窗口位置 + 鼠标位置）。setDragVisual 可能触发 pet-size
+// 异步调整窗口（默认骑士心情 1.5x→1x），必须等窗口稳定后再采样，基准才不会错位。
+async function settleDragBase(e) {
+  if (pendingPetSize) { try { await pendingPetSize; } catch (_) {} }
+  try {
+    const b = ipcRenderer.sendSync('get-bounds');
+    winStart.x = b.x;
+    winStart.y = b.y;
+  } catch (_) {}
+  pressStart.x = e.screenX;   // 重置鼠标基准为“进入拖拽态”位置
+  pressStart.y = e.screenY;
+  dragReady = true;
+}
+
 window.addEventListener('pointermove', (e) => {
   if (!pressing) return;
-  const dx = e.screenX - pressLast.x;
-  const dy = e.screenY - pressLast.y;
-  pressLast.x = e.screenX;
-  pressLast.y = e.screenY;
   const totalDx = e.screenX - pressStart.x;
   const totalDy = e.screenY - pressStart.y;
   if (!didDrag && (Math.abs(totalDx) > DRAG_THRESHOLD || Math.abs(totalDy) > DRAG_THRESHOLD)) {
     didDrag = true;
     setDragVisual();
+    settleDragBase(e); // 异步采样基准；采样完成前不发送移动
+    return;
   }
-  if (didDrag) {
+  if (didDrag && dragReady) {
     e.preventDefault();
-    if (isElectron) ipcRenderer.send('window-move', Math.round(dx), Math.round(dy));
+    // 绝对定位：目标窗口 = 基准窗口 + (当前鼠标 − 基准鼠标)。每帧独立计算，
+    // 事件丢失/重复/窗口尺寸变化都不再累积偏移，最终位置精确等于鼠标总位移。
+    if (isElectron) {
+      const tx = winStart.x + (e.screenX - pressStart.x);
+      const ty = winStart.y + (e.screenY - pressStart.y);
+      ipcRenderer.send('window-move-to', Math.round(tx), Math.round(ty));
+    }
   }
 });
 
@@ -1686,10 +1718,11 @@ function endPress() {
     handlePetTap(); // 未发生拖动 → 视为一次点击
   }
   didDrag = false;
+  dragReady = false;
 }
 
 window.addEventListener('pointerup', endPress);
-window.addEventListener('pointercancel', () => { pressing = false; clearDragVisual(); });
+window.addEventListener('pointercancel', () => { pressing = false; didDrag = false; dragReady = false; clearDragVisual(); });
 
 // === 窗口控制 ===
 minimizeBtn.addEventListener('click', () => {

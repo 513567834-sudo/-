@@ -294,21 +294,24 @@ ipcMain.on('app-quit', () => {
   }
   app.quit();
 });
-ipcMain.on('window-move', (event, dx, dy) => {
+// 拖拽移动（绝对定位法）：渲染端已算出目标窗口左上角屏幕坐标，主进程直接 setPosition。
+// 不用“增量法”（当前位置+dx），避免事件丢失/窗口尺寸变化导致的偏移累积。
+ipcMain.on('window-move-to', (event, x, y) => {
   if (!mainWindow) return;
-  dx = Number.isFinite(dx) ? Math.round(dx) : 0;
-  dy = Number.isFinite(dy) ? Math.round(dy) : 0;
-  const [x, y] = mainWindow.getPosition();
-  mainWindow.setPosition(x + dx, y + dy);
+  x = Number.isFinite(x) ? Math.round(x) : NaN;
+  y = Number.isFinite(y) ? Math.round(y) : NaN;
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+  try { mainWindow.setPosition(x, y); } catch (_) {}
 });
 
 // 宠物显示框尺寸变化（动画/待机整体放大、切换角色包等）：把窗口扩到宠物实际大小。
 // 保持宠物“底部中心”不动——窗口向下/右扩时改为向上/左扩，宠物在屏幕上不“瞬移”。
-ipcMain.on('pet-size', (event, arg) => {
-  if (!mainWindow || mainWindow.isDestroyed()) return;
+// 用 handle 以便渲染端在拖拽开始时 await 完成后再采样窗口基准位置（避免竞态）。
+ipcMain.handle('pet-size', (event, arg) => {
+  if (!mainWindow || mainWindow.isDestroyed()) return null;
   const w = Math.max(80, Math.round(arg && arg.w) || 0);
   const h = Math.max(80, Math.round(arg && arg.h) || 0);
-  if (!w || !h) return;
+  if (!w || !h) return null;
   const b = mainWindow.getBounds();
   const cx = b.x + b.width / 2;     // 当前宠物底部中心 X
   const bottom = b.y + b.height;    // 当前宠物底部 Y
@@ -321,6 +324,7 @@ ipcMain.on('pet-size', (event, arg) => {
   nx = Math.max(a.x, Math.min(nx, a.x + a.width - w));
   ny = Math.max(a.y, Math.min(ny, a.y + a.height - h));
   try { mainWindow.setBounds({ x: nx, y: ny, width: w, height: h }); } catch (_) {}
+  return { x: nx, y: ny, width: w, height: h };
 });
 
 // 捉迷藏

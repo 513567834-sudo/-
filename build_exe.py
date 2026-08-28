@@ -87,9 +87,18 @@ if os.path.isdir(_locales_dir):
     for fn in os.listdir(_locales_dir):
         if fn.lower().endswith('.pak') and fn not in _KEEP_LOCALES:
             raw_remove_file(os.path.join(_locales_dir, fn))
-# 2.5.2 删除运行期无用的文件
-for _junk in ('default_app.asar', 'LICENSES.chromium.html', 'README.txt', 'LICENSE'):
-    _jp = os.path.join(OUT, _junk)
+# 2.5.2 删除运行期无用的文件（default_app.asar 实际在 resources/，原脚本错删到根目录）
+# 注意：ffmpeg.dll 在 Electron PE 导入表里是静态依赖，缺失会导致 Windows 拒绝启动进程（即使不调用 ffmpeg），
+#      不可删除；vk_swiftshader.dll 同样是 GPU 渲染依赖，保留。
+_JUNK_REL = (
+    os.path.join('resources', 'default_app.asar'),
+    'default_app.asar',
+    'LICENSES.chromium.html',
+    'README.txt',
+    'LICENSE',
+)
+for _rel in _JUNK_REL:
+    _jp = os.path.join(OUT, _rel)
     if os.path.exists(_jp):
         if os.path.isdir(_jp):
             rmtree_manual(_jp)
