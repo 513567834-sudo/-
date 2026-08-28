@@ -1,0 +1,20 @@
+{
+  "name": "情侣（乐高女孩）",
+  "author": "WorkBuddy",
+  "idle": {
+    "img": "couple-rest.png",
+    "anim": "couple-rest-anim.webp"
+  },
+  "moods": {
+    "rest":         { "img": "couple-rest.png",         "anim": "couple-rest-anim.webp",         "text": "累了，眯一会儿~" },
+    "happy":        { "img": "couple-happy.png",        "anim": "couple-happy-anim.webp",        "text": "今天心情超好！" },
+    "study":        { "img": "couple-study.png",        "anim": "couple-study-anim.webp",        "text": "我在认真学习哦" },
+    "work":         { "img": "couple-work.png",         "anim": "couple-work-anim.webp",         "text": "撸起袖子加油干！" },
+    "daze":         { "img": "couple-daze.png",         "anim": "couple-daze-anim.webp",         "text": "在发呆…" },
+    "playcomputer": { "img": "couple-playcomputer.png", "anim": "couple-playcomputer-anim.webp", "text": "我在玩电脑呢~" }
+  },
+  "drag": {
+    "img": "couple-drag.png",
+    "anim": "couple-drag-anim.webp"
+  }
+}

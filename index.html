@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>小骑士伙伴</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="pet-container" id="petContainer">
+    <!-- 窗口控制栏 -->
+    <div class="title-bar" id="titleBar">
+      <div class="drag-area">
+        <span class="app-name">小骑士 · 伙伴</span>
+      </div>
+      <div class="window-controls">
+        <button class="win-btn minimize" id="minimizeBtn" title="收起">−</button>
+        <button class="win-btn close" id="closeBtn" title="收起面板（不退出程序）">×</button>
+      </div>
+    </div>
+
+    <!-- 角色区域 -->
+    <div class="knight-stage" id="knightStage">
+      <div class="ambient-glow"></div>
+      <div class="knight" id="knight" title="点击我互动~">
+        <img class="knight-img" id="knightImg" src="assets/knight-pet.png" alt="小骑士" draggable="false">
+        <div class="shadow"></div>
+      </div>
+      <div class="speech-bubble" id="speechBubble">准备好开始专注了吗？</div>
+    </div>
+
+    <!-- 便签面板 -->
+    <div class="memo-panel side-panel" id="memoPanel">
+      <div class="panel-head">
+        <span class="panel-title">便签</span>
+        <button class="collapse-btn" id="memoCollapse" title="收起面板">收起 ▾</button>
+      </div>
+      <textarea class="memo-text" id="memoText" placeholder="随手记点什么…（自动保存到本地）" spellcheck="false"></textarea>
+      <div class="memo-foot">
+        <button class="ctrl-btn primary" id="memoExport">导出文本</button>
+        <button class="ctrl-btn" id="memoFolder">笔记文件夹</button>
+        <button class="ctrl-btn" id="memoPick">更改目录</button>
+      </div>
+      <div class="memo-status" id="memoStatus"></div>
+    </div>
+  </div>
+
+  <!-- 番茄钟面板（居中卡片，与日志/角色包一致；body 级，避免被宠物容器限制尺寸） -->
+  <div class="timer-box timer-panel" id="timerPanel">
+   <div class="timer-card">
+    <div class="panel-head">
+      <span class="panel-title">🍅 番茄钟</span>
+      <button class="collapse-btn" id="collapseBtn" title="收起面板">收起 ▾</button>
+    </div>
+    <div class="mode-tabs">
+      <button class="mode-btn active" data-mode="work" id="workMode">专注</button>
+      <button class="mode-btn" data-mode="break" id="breakMode">休息</button>
+    </div>
+
+    <div class="timer-display">
+      <svg class="progress-ring" viewBox="0 0 170 170">
+        <circle class="progress-ring-bg" cx="85" cy="85" r="76.5"></circle>
+        <circle class="progress-ring-fill" id="progressRing" cx="85" cy="85" r="76.5"></circle>
+      </svg>
+      <div class="time-text" id="timeText">25:00</div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="ctrl-btn primary" id="startBtn">开始</button>
+      <button class="ctrl-btn" id="resetBtn">重置</button>
+      <button class="ctrl-btn" id="skipBtn">跳过</button>
+    </div>
+
+    <div class="stats">
+      <span>今日专注: <strong id="todayCount">0</strong> 个番茄</span>
+    </div>
+   </div>
+  </div>
+
+  <!-- 功能选择框：打开时宠物隐藏，窗口放大并居中到屏幕 -->
+  <div class="choice-backdrop" id="choiceBackdrop"></div>
+  <div class="choice-box" id="choiceBox">
+    <div class="choice-head">
+      <div class="choice-head-left">
+        <span class="choice-head-icon">🛡️</span>
+        <span class="choice-title">小骑士 · 功能台</span>
+      </div>
+      <button class="choice-close" id="choiceClose" title="返回">×</button>
+    </div>
+    <div class="choice-scroll">
+
+      <div class="choice-section"><span class="section-marker"></span><span>常用功能</span></div>
+      <div class="choice-grid">
+        <button class="grid-item" id="funcPomodoro">
+          <span class="grid-icon">🍅</span>
+          <span class="grid-label">番茄钟</span>
+        </button>
+        <button class="grid-item" id="funcTease">
+          <span class="grid-icon">😏</span>
+          <span class="grid-label">调戏</span>
+        </button>
+        <button class="grid-item" id="funcHideSeek">
+          <span class="grid-icon">🙈</span>
+          <span class="grid-label">捉迷藏</span>
+        </button>
+        <button class="grid-item" id="funcLog">
+          <span class="grid-icon">📅</span>
+          <span class="grid-label">日志</span>
+        </button>
+        <button class="grid-item" id="funcChar">
+          <span class="grid-icon">🎭</span>
+          <span class="grid-label">角色包</span>
+        </button>
+        <button class="grid-item" id="funcPeek">
+          <span class="grid-icon">🕵️</span>
+          <span class="grid-label">偷窥</span>
+        </button>
+      </div>
+
+      <div class="choice-section"><span class="section-marker"></span><span>心情</span></div>
+      <div class="choice-grid moods">
+        <button class="grid-item" id="moodRest"><span class="grid-icon">😴</span><span class="grid-label">休息</span></button>
+        <button class="grid-item" id="moodStudy"><span class="grid-icon">📚</span><span class="grid-label">学习</span></button>
+        <button class="grid-item" id="moodWork"><span class="grid-icon">🖥️</span><span class="grid-label">工作</span></button>
+        <button class="grid-item" id="moodHappy"><span class="grid-icon">😄</span><span class="grid-label">开心</span></button>
+        <button class="grid-item" id="moodDaze"><span class="grid-icon">🌀</span><span class="grid-label">发呆</span></button>
+        <button class="grid-item" id="moodOffwork"><span class="grid-icon">🎒</span><span class="grid-label">下班</span></button>
+        <button class="grid-item" id="moodMoyu"><span class="grid-icon">🐟</span><span class="grid-label">摸鱼</span></button>
+        <button class="grid-item" id="moodMeeting"><span class="grid-icon">🎤</span><span class="grid-label">开会中</span></button>
+      </div>
+
+      <div class="choice-section"><span class="section-marker"></span><span>提醒</span></div>
+      <div class="remind-block">
+        <div class="remind-title">💡 提醒 TA（向房内联机伙伴发提醒）</div>
+        <div class="remind-presets">
+          <button class="remind-btn" data-remind="吃早餐">🍳 吃早餐</button>
+          <button class="remind-btn" data-remind="喝水">💧 喝水</button>
+          <button class="remind-btn" data-remind="休息">💤 休息</button>
+          <button class="remind-btn remind-custom-toggle" id="remindCustomToggle">✏️ 自定义</button>
+        </div>
+        <div class="remind-custom" id="remindCustom">
+          <input class="net-input" id="remindCustomInput" type="text" placeholder="输入自定义提醒内容…" maxlength="60" autocomplete="off" spellcheck="false">
+          <button class="net-btn net-connect" id="remindCustomSend">发送</button>
+        </div>
+      </div>
+
+      <div class="choice-section"><span class="section-marker"></span><span>桌面层级</span></div>
+      <div class="choice-list">
+        <button class="list-item" id="layerTop">
+          <span class="list-icon">🪟</span>
+          <div class="list-text">
+            <div class="list-title">窗口置顶</div>
+            <div class="list-desc">小骑士始终显示在最前面</div>
+          </div>
+          <span class="list-state" id="layerTopState">开</span>
+        </button>
+        <button class="list-item" id="layerClick">
+          <span class="list-icon">👆</span>
+          <div class="list-text">
+            <div class="list-title">穿透窗口</div>
+            <div class="list-desc">鼠标可穿透小骑士点击后方窗口</div>
+          </div>
+          <span class="list-state" id="layerClickState">关</span>
+        </button>
+        <button class="list-item" id="autostart">
+          <span class="list-icon">🚀</span>
+          <div class="list-text">
+            <div class="list-title">开机自启</div>
+            <div class="list-desc">开机后小骑士自动陪在你身边</div>
+          </div>
+          <span class="list-state" id="autostartState">关</span>
+        </button>
+        <button class="list-item list-warn" id="layerHide">
+          <span class="list-icon">🙈</span>
+          <div class="list-text">
+            <div class="list-title">一键隐藏</div>
+            <div class="list-desc">隐藏到托盘，快捷键 Ctrl+Shift+K 可唤回</div>
+          </div>
+        </button>
+      </div>
+
+      <div class="choice-section"><span class="section-marker"></span><span>联机互动</span></div>
+      <div class="net-block">
+        <div class="net-line">
+          <input class="net-input" id="netRoomInput" type="text" placeholder="房间码" maxlength="16" autocomplete="off" spellcheck="false">
+          <input class="net-input" id="netTokenInput" type="password" placeholder="口令（可留空）" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="net-actions">
+          <button class="net-btn net-connect" id="netConnect">连接</button>
+          <button class="net-btn net-disconnect" id="netDisconnect">断开</button>
+        </div>
+        <label class="net-auto"><input type="checkbox" id="netAuto"> 自动连接（下次打开自动连本房间）</label>
+        <div class="net-status disconnected" id="netStatus">未连接</div>
+        <div class="net-hint">已固定连接腾讯云中转 <b>ws://42.194.173.213:8080</b>。只需和对方约定一个<b>相同房间码</b>，点「连接」即可跨网络互动。</div>
+      </div>
+
+      <button class="choice-quit" id="menuQuit">退出程序</button>
+    </div>
+  </div>
+
+  <!-- 角色包面板（居中卡片，与功能台一致；作为 body 直接子元素，避免被宠物容器 backdrop-filter 限制尺寸） -->
+  <div class="char-box char-panel" id="charPanel">
+    <div class="panel-head">
+      <span class="panel-title">角色包</span>
+      <button class="collapse-btn" id="charCollapse" title="收起面板">收起 ▾</button>
+    </div>
+    <div class="char-preview" id="charPreview">
+      <img class="char-preview-img" id="charPreviewImg" src="assets/knight-pet.png" alt="角色预览" draggable="false">
+    </div>
+    <div class="char-name" id="charName">当前：小骑士（默认）</div>
+    <div class="char-desc" id="charDesc">支持 Sprite 序列帧 / GIF / 立绘</div>
+    <div class="char-foot">
+      <button class="ctrl-btn primary" id="charImport">导入角色包</button>
+      <button class="ctrl-btn" id="charReset">恢复默认</button>
+    </div>
+    <div class="char-status" id="charStatus"></div>
+    <div class="char-hint">角色包标准：文件夹内含 <code>petpack.json</code>（详见 charpacks 说明）</div>
+  </div>
+
+  <!-- 日志面板（紧凑居中卡片：日历 + 提醒/调戏/偷窥计数 + 便签整合 + 年度总结） -->
+  <div class="log-box log-panel" id="logPanel">
+   <div class="log-card">
+    <div class="panel-head">
+      <span class="panel-title">📅 日志</span>
+      <button class="collapse-btn" id="logCollapse" title="收起面板">收起 ▾</button>
+    </div>
+    <div class="log-cal-head">
+      <button class="cal-nav" id="calPrev" title="上个月">‹</button>
+      <span class="cal-title" id="calTitle">—</span>
+      <button class="cal-nav" id="calNext" title="下个月">›</button>
+    </div>
+    <button class="log-year-btn" id="logYearBtn">📊 查看本年总结</button>
+    <div class="log-cal-grid" id="calGrid"></div>
+    <div class="log-detail">
+      <div class="log-date" id="logDate">今天</div>
+      <div class="log-counts" id="logCounts">💡 提醒 0 次 · 😏 调戏 0 次</div>
+      <textarea class="log-note" id="logNote" placeholder="这一天的便签…（自动保存到本地）" spellcheck="false"></textarea>
+      <div class="log-status" id="logStatus"></div>
+    </div>
+    <div class="log-summary" id="logSummary"></div>
+   </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "knight-pet-relay",
+  "version": "1.0.0",
+  "description": "小骑士桌面宠物 · 联机互动零依赖 WebSocket 中继服务器",
+  "main": "relay.js",
+  "scripts": {
+    "start": "node relay.js"
+  },
+  "engines": {
+    "node": ">=16"
+  }
+}

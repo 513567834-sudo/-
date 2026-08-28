@@ -1,0 +1,15 @@
+{
+  "name": "knight-pomodoro-pet",
+  "version": "1.0.0",
+  "description": "空洞骑士小骑士桌面宠物番茄钟",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev"
+  },
+  "author": "WorkBuddy",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^31.0.0"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "name": "换装演示 · 小骑士",
+  "author": "WorkBuddy",
+  "idle": {
+    "frames": [
+      "knight-rest.png",
+      "knight-study.png",
+      "knight-work.png",
+      "knight-happy.png",
+      "knight-daze.png",
+      "knight-playcomputer.png"
+    ],
+    "fps": 2
+  },
+  "moods": {
+    "rest":         { "img": "knight-rest.png",         "text": "（换装）困了，眯一会儿~" },
+    "study":        { "img": "knight-study.png",        "text": "（换装）我在认真学习哦" },
+    "work":         { "img": "knight-work.png",         "text": "（换装）撸起袖子加油干！" },
+    "happy":        { "img": "knight-happy.png",        "text": "（换装）今天心情超好！" },
+    "daze":         { "img": "knight-daze.png",         "text": "（换装）在发呆…" },
+    "playcomputer": { "img": "knight-playcomputer.png", "text": "（换装）我在玩电脑呢~" }
+  }
+}

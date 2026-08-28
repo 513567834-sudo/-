@@ -1,0 +1,22 @@
+# 依赖
+node_modules/
+
+# 打包产物
+release/
+dist/
+
+# AI 生成中间产物（可由管线重新生成）
+gen-assets-raw/
+generated-videos/
+
+# 工具与临时目录
+.workbuddy/
+.pipetest/
+.claude/
+__pycache__/
+*.pyc
+*.log
+
+# 系统文件
+Thumbs.db
+.DS_Store

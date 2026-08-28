@@ -1,0 +1,25 @@
+{
+  "name": "Pooh（红衣黄熊）",
+  "author": "WorkBuddy",
+  "idle": {
+    "img": "pooh-idle.png"
+  },
+  "drag": {
+    "anim": "pooh-drag-anim.webp"
+  },
+  "tease": [
+    { "anim": "pooh-tease-dodge-anim.webp" },
+    { "anim": "pooh-tease-stomp-anim.webp" }
+  ],
+  "moods": {
+    "rest":         { "img": "pooh-rest.png",         "anim": "pooh-rest-anim.webp",         "text": "困了，眯一会儿~" },
+    "study":        { "img": "pooh-study.png",        "anim": "pooh-study-anim.webp",        "text": "我在认真学习哦" },
+    "work":         { "img": "pooh-work.png",         "anim": "pooh-work-anim.webp",         "text": "撸起袖子加油干！" },
+    "happy":        { "img": "pooh-happy.png",        "anim": "pooh-happy-anim.webp",        "text": "今天心情超好！" },
+    "daze":         { "img": "pooh-daze.png",         "anim": "pooh-daze-anim.webp",         "text": "在发呆…" },
+    "playcomputer": { "img": "pooh-playcomputer.png", "anim": "pooh-playcomputer-anim.webp", "text": "我在玩电脑呢~" },
+    "offwork":      { "img": "pooh-offwork.png",      "anim": "pooh-offwork-anim.webp",      "text": "下班！开心到跳起来~" },
+    "moyu":         { "img": "pooh-moyu.png",         "anim": "pooh-moyu-anim.webp",         "text": "嘘——我在摸鱼呢~" },
+    "meeting":      { "img": "pooh-meeting.png",      "anim": "pooh-meeting-anim.webp",      "text": "在白板前讲解方案~" }
+  }
+}

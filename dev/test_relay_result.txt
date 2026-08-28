@@ -1,0 +1,47 @@
+01:07:43 测试开始：ws://127.0.0.1:8081 房间=thirty_min_room / 隔离房=isolation_room
+01:08:43 heartbeat t=60s A.alive=true B.alive=true C.alive=true | A.sent=11 B.recv=11 B.sent=11 A.recv=11 C.recv=0
+01:09:43 heartbeat t=120s A.alive=true B.alive=true C.alive=true | A.sent=23 B.recv=23 B.sent=23 A.recv=23 C.recv=0
+01:10:43 heartbeat t=180s A.alive=true B.alive=true C.alive=true | A.sent=35 B.recv=35 B.sent=35 A.recv=35 C.recv=0
+01:11:43 heartbeat t=240s A.alive=true B.alive=true C.alive=true | A.sent=47 B.recv=47 B.sent=47 A.recv=47 C.recv=0
+01:12:43 heartbeat t=300s A.alive=true B.alive=true C.alive=true | A.sent=59 B.recv=59 B.sent=59 A.recv=59 C.recv=0
+01:13:43 heartbeat t=360s A.alive=true B.alive=true C.alive=true | A.sent=71 B.recv=71 B.sent=71 A.recv=71 C.recv=0
+01:14:43 heartbeat t=420s A.alive=true B.alive=true C.alive=true | A.sent=83 B.recv=83 B.sent=83 A.recv=83 C.recv=0
+01:15:43 heartbeat t=480s A.alive=true B.alive=true C.alive=true | A.sent=95 B.recv=95 B.sent=95 A.recv=95 C.recv=0
+01:16:43 heartbeat t=540s A.alive=true B.alive=true C.alive=true | A.sent=107 B.recv=107 B.sent=107 A.recv=107 C.recv=0
+01:17:43 heartbeat t=600s A.alive=true B.alive=true C.alive=true | A.sent=119 B.recv=119 B.sent=119 A.recv=119 C.recv=0
+01:18:43 heartbeat t=660s A.alive=true B.alive=true C.alive=true | A.sent=131 B.recv=131 B.sent=131 A.recv=131 C.recv=0
+01:19:43 heartbeat t=720s A.alive=true B.alive=true C.alive=true | A.sent=143 B.recv=143 B.sent=143 A.recv=143 C.recv=0
+01:20:43 heartbeat t=780s A.alive=true B.alive=true C.alive=true | A.sent=155 B.recv=155 B.sent=155 A.recv=155 C.recv=0
+01:21:43 heartbeat t=840s A.alive=true B.alive=true C.alive=true | A.sent=167 B.recv=167 B.sent=167 A.recv=167 C.recv=0
+01:22:43 == 强制 A 断线以测试自动重连 ==
+01:22:43 A closed -> reconnect in 3s
+01:22:43 heartbeat t=900s A.alive=false B.alive=true C.alive=true | A.sent=179 B.recv=179 B.sent=179 A.recv=179 C.recv=0
+01:23:43 == 重连检查：A.alive=true，A.sent=190 B.recv=190 ==
+01:23:43 heartbeat t=960s A.alive=true B.alive=true C.alive=true | A.sent=190 B.recv=190 B.sent=191 A.recv=190 C.recv=0
+01:24:43 heartbeat t=1020s A.alive=true B.alive=true C.alive=true | A.sent=202 B.recv=202 B.sent=203 A.recv=202 C.recv=0
+01:25:43 heartbeat t=1080s A.alive=true B.alive=true C.alive=true | A.sent=214 B.recv=214 B.sent=215 A.recv=214 C.recv=0
+01:26:43 heartbeat t=1140s A.alive=true B.alive=true C.alive=true | A.sent=226 B.recv=226 B.sent=227 A.recv=226 C.recv=0
+01:27:43 heartbeat t=1200s A.alive=true B.alive=true C.alive=true | A.sent=238 B.recv=238 B.sent=239 A.recv=238 C.recv=0
+01:28:43 heartbeat t=1260s A.alive=true B.alive=true C.alive=true | A.sent=250 B.recv=250 B.sent=251 A.recv=250 C.recv=0
+01:29:43 heartbeat t=1320s A.alive=true B.alive=true C.alive=true | A.sent=262 B.recv=262 B.sent=263 A.recv=262 C.recv=0
+01:30:43 heartbeat t=1380s A.alive=true B.alive=true C.alive=true | A.sent=274 B.recv=274 B.sent=275 A.recv=274 C.recv=0
+01:31:43 heartbeat t=1440s A.alive=true B.alive=true C.alive=true | A.sent=286 B.recv=286 B.sent=287 A.recv=286 C.recv=0
+01:32:43 heartbeat t=1500s A.alive=true B.alive=true C.alive=true | A.sent=298 B.recv=298 B.sent=299 A.recv=298 C.recv=0
+01:33:43 heartbeat t=1560s A.alive=true B.alive=true C.alive=true | A.sent=310 B.recv=310 B.sent=311 A.recv=310 C.recv=0
+01:34:43 heartbeat t=1620s A.alive=true B.alive=true C.alive=true | A.sent=322 B.recv=322 B.sent=323 A.recv=322 C.recv=0
+01:35:43 heartbeat t=1680s A.alive=true B.alive=true C.alive=true | A.sent=334 B.recv=334 B.sent=335 A.recv=334 C.recv=0
+01:36:43 heartbeat t=1740s A.alive=true B.alive=true C.alive=true | A.sent=346 B.recv=346 B.sent=347 A.recv=346 C.recv=0
+01:37:43 heartbeat t=1800s A.alive=true B.alive=true C.alive=true | A.sent=358 B.recv=358 B.sent=359 A.recv=358 C.recv=0
+01:38:43 
+01:38:43 ===== 31 分钟连接测试汇总 =====
+01:38:43 中继地址: ws://127.0.0.1:8081
+01:38:43 总时长: 1860s
+01:38:43 A 发送 tease: 370，B 收到: 370（应≈相等，误差为结束时在途帧）
+01:38:43 B 发送 tease: 371，A 收到: 370
+01:38:43 隔离房 C 收到 tease: 0（必须为 0，否则房间隔离失效）
+01:38:43 发送失败/掉线 tick 数: 1
+01:38:43 最终连接状态: A=true B=true C=true
+01:38:43 结果: PASS ✅（双向转发正常、房间隔离正常、断线已自动恢复）
+01:38:43 C closed
+01:38:43 B closed
+01:38:43 A closed
