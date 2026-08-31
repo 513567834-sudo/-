@@ -1,6 +1,7 @@
 {
   "name": "Pooh（红衣黄熊）",
   "author": "WorkBuddy",
+  "winHScale": 0.6,
   "idle": {
     "img": "pooh-idle.png"
   },

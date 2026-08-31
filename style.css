@@ -28,7 +28,9 @@ body {
   position: relative;            /* 关键：让内部 absolute 子元素（功能按钮/气泡）以容器为参照，
                                     调戏模式(200×200)下也能稳定落在可点击区域内 */
   width: calc(var(--pet-box-w, 240px) + 94px);   /* 图案框宽 + 气泡单行两侧留白（app.js 写入 petBoxW + 2*BUBBLE_SIDE_PAD）*/
-  height: calc(var(--pet-box-h, 208px) + var(--bubble-gap, 100px) + var(--bottom-pad, 4px)); /* 舞台填满容器：宠物脚底贴窗口底边（修“贴不住边 / 换心情掉落”） */
+  /* 高度 = (图案框高 + 气泡间距 + 底边留白) × 角色包窗口高度系数(winHScale)：
+     默认 1（小骑士）；pooh 等角色包可压矮窗口 —— 只裁图案框顶部透明区，图片尺寸不变 */
+  height: calc((var(--pet-box-h, 208px) + var(--bubble-gap, 100px) + var(--bottom-pad, 4px)) * var(--pack-h-scale, 1));
   background: transparent;
   border: none;
   border-radius: 0;
@@ -145,14 +147,14 @@ body {
   position: relative;
   width: var(--pet-box-w, 240px); /* 图案框宽：固定宠物框，避免窗口加宽后宠物被放大 */
   margin: 0 auto;                 /* 在更宽的窗口里水平居中 */
-  /* 舞台高度 = 图案框高 + 气泡间距：宠物(flex-end)落在舞台底部，气泡间距留在头顶上方；
-     舞台填满容器 → 宠物脚底正好贴窗口底边，换心情窗口变高时宠物不再“往下掉”。 */
-  height: calc(var(--pet-box-h, 208px) + var(--bubble-gap, 100px));
+  /* 舞台高度 = (图案框高 + 气泡间距) × 窗口高度系数：宠物(flex-end)落在舞台底部，
+     气泡间距留在头顶上方；窗口压矮时舞台同步变矮、图案框顶部透明区溢出被裁 */
+  height: calc((var(--pet-box-h, 208px) + var(--bubble-gap, 100px)) * var(--pack-h-scale, 1));
   flex-shrink: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-top: var(--bubble-gap, 100px);   /* 气泡纵向间距：随状态动态（待机220/非待机50/pooh100） */
+  padding-top: calc(var(--bubble-gap, 100px) * var(--pack-h-scale, 1));   /* 气泡纵向间距：随状态动态（待机220/非待机50/pooh100） */
   padding-bottom: 0;
   cursor: pointer;
   touch-action: none;
@@ -326,8 +328,9 @@ img {
 .speech-bubble {
   position: absolute;
   /* 始终锚定在宠物头顶上方 14px：用 pet-box-h + bottom-pad 推出宠物头部位置，
-     因此待机/心情/调戏/拖拽任意状态下气泡都贴在宠物上方、绝不遮挡宠物形象 */
-  bottom: calc(var(--pet-box-h, 208px) + var(--bottom-pad, 4px) + 14px);
+     因此待机/心情/调戏/拖拽任意状态下气泡都贴在宠物上方、绝不遮挡宠物形象；
+     图案框高度乘以窗口高度系数：窗口压矮时气泡随之上移，仍贴宠物头顶 */
+  bottom: calc((var(--pet-box-h, 208px) + var(--bottom-pad, 4px)) * var(--pack-h-scale, 1) + 14px);
   top: auto;
   left: 50%;
   transform: translateX(-50%);

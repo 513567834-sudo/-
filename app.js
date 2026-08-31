@@ -1328,6 +1328,7 @@ const PACK_BUBBLE_GAP = 100;
 const BUBBLE_SIDE_PAD = 47; // 气泡单行显示需更宽窗口：w = petBoxW + 2*本值（两侧各留白）
 let petBoxW = PET_BOX_W;   // 当前图案框宽（随角色包变化）
 let petBoxH = PET_BOX_H;   // 当前图案框高（随角色包变化；启动时 applyPack 会按角色包覆盖）
+let packWinHScale = 1;     // 角色包窗口高度缩放系数（petpack.json "winHScale"，默认 1）
 
 // 应用固定图案框：写入 CSS 变量，并通知主进程把窗口贴合 图案框+顶部留白
 function applyPetBox() {
@@ -1336,6 +1337,7 @@ function applyPetBox() {
   root.style.setProperty('--pet-box-h', petBoxH + 'px');
   root.style.setProperty('--bubble-gap', currentBubbleGap() + 'px');
   root.style.setProperty('--bottom-pad', PET_BOTTOM_PAD + 'px');
+  root.style.setProperty('--pack-h-scale', packWinHScale);
   requestPetSize();
 }
 // 当前是否允许主进程改窗口尺寸：菜单/面板/居中卡片由主进程接管窗口，此时不打扰
@@ -1350,9 +1352,12 @@ let pendingPetSize = null; // 最近一次窗口尺寸调整的 Promise（拖拽
 // 让主进程把窗口贴合到图案框尺寸（保持底部居中，宠物不“瞬移”）
 function requestPetSize() {
   if (!isElectron || !canResizeWindow()) { pendingPetSize = null; return; }
-  // 窗口高度 = 图案框高 + 气泡间距 + 底边留白：宠物(flex-end)落窗口底边，
-  // 换心情窗口变高时由 main.js 保持底边固定 → 宠物不“往下掉”。
-  pendingPetSize = ipcRenderer.invoke('pet-size', { w: petBoxW + BUBBLE_SIDE_PAD * 2, h: petBoxH + currentBubbleGap() + PET_BOTTOM_PAD })
+  // 窗口高度 = (图案框高 + 气泡间距 + 底边留白) × 角色包窗口高度系数：
+  // 宠物(flex-end)落窗口底边，winHScale 只裁图案框顶部透明区、不缩放图片。
+  pendingPetSize = ipcRenderer.invoke('pet-size', {
+    w: petBoxW + BUBBLE_SIDE_PAD * 2,
+    h: Math.round((petBoxH + currentBubbleGap() + PET_BOTTOM_PAD) * packWinHScale)
+  })
     .catch(() => null);
   return pendingPetSize;
 }
@@ -1397,6 +1402,9 @@ function applyPack(pack) {
   // 未设置则其他角色包取默认 260×260（“其他不变”）
   petBoxW = pack ? (pack.boxW || PACK_BOX_W) : PET_BOX_W;
   petBoxH = pack ? (pack.boxH || PACK_BOX_H) : PET_BOX_H;
+  // 窗口高度缩放系数（角色包可用 "winHScale" 让窗口更矮；只压缩图案框顶部透明区，
+  // 宠物图片保持原尺寸不变 —— 由 CSS --pack-h-scale 同步缩小容器/舞台/气泡定位）
+  packWinHScale = pack ? (Number(pack.winHScale) || 1) : 1;
   // idle
   if (pack && pack.idle) {
     idleAsset = pack.idle.frames
